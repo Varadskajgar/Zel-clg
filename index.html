@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExamDesk — Online Examination Demo</title>
+<style>
+:root{--bg:#f4f5f6;--panel:#fff;--ink:#151719;--muted:#697078;--line:#dfe3e6;--dark:#17191b;--soft:#eceff1;--danger:#b42318;--ok:#18794e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--dark);color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.4px}.brand span{color:#aeb5bb;font-weight:500}
+nav{display:flex;gap:8px;flex-wrap:wrap}.wrap{max-width:1000px;margin:28px auto;padding:0 16px}
+button,input,select{font:inherit}button{border:1px solid var(--dark);background:var(--dark);color:white;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:650}
+button.secondary{background:white;color:var(--ink);border-color:var(--line)}button.danger{background:#fff;color:var(--danger);border-color:#e5b8b4}button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:16px;box-shadow:0 3px 14px #11100008}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,36px);line-height:1.15}h2{font-size:21px}h3{font-size:17px}
+.muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px;margin:12px 0}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px;background:white;color:var(--ink)}
+.stat{background:#f7f8f9;border:1px solid var(--line);border-radius:11px;padding:13px}.stat b{display:block;font-size:23px}
+.option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);padding:12px;border-radius:10px;margin:9px 0;cursor:pointer}.option:has(input:checked){border-color:#202326;background:#f4f5f6}.option input{margin-top:4px;accent-color:#17191b}
+.progress{height:7px;background:#e8ebed;border-radius:9px;overflow:hidden}.progress>div{height:100%;background:#17191b;width:0}
+.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px}.notice{padding:12px;border-radius:10px;background:#f1f3f4;border:1px solid var(--line);margin:12px 0}.warn{background:#fff4e5;border-color:#f0d1a3;color:#7a4100}.hidden{display:none!important}
+.qnav{display:flex;gap:7px;flex-wrap:wrap}.qnav button{min-width:38px;padding:7px}.qnav button.done{background:#e7eaec;color:#17191b;border-color:#d6dade}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:12px}
+@media(max-width:620px){.wrap{margin:18px auto}.card{padding:16px}.grid{grid-template-columns:1fr}header{padding:13px 15px}table{display:block;overflow:auto;white-space:nowrap}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">EXAMDESK <span>/ DEMO</span></div>
+  <nav>
+    <button class="secondary" id="homeBtn">Student portal</button>
+    <button class="secondary" id="adminBtn">Demo admin</button>
+  </nav>
+</header>
+<main class="wrap">
+<section id="homeView">
+  <div class="card">
+    <p class="muted small">ONLINE EXAMINATION · DEMO ENVIRONMENT</p>
+    <h1>Test your knowledge.<br>One question at a time.</h1>
+    <p class="muted">A responsive sample exam portal for Android, tablets and computers.</p>
+    <div class="grid">
+      <div class="stat"><b>10</b><span class="muted small">Sample questions</span></div>
+      <div class="stat"><b>15 min</b><span class="muted small">Demo duration</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Start examination</h2>
+    <div class="field"><label for="studentName">Student name</label><input id="studentName" placeholder="Enter your name" maxlength="60"></div>
+    <div class="field"><label for="rollNo">Roll number</label><input id="rollNo" placeholder="Enter roll number" maxlength="30"></div>
+    <div class="notice small">Demo only: your answers and result are saved in this browser on this device. They are not sent to an administrator or other students.</div>
+    <button id="startBtn">Start exam</button>
+  </div>
+</section>
+
+<section id="examView" class="hidden">
+  <div class="card">
+    <div class="row"><div><div class="muted small" id="examStudent"></div><h2 style="margin:3px 0">General Knowledge & Basics</h2></div><div class="timer" id="timer">15:00</div></div>
+    <div class="progress" style="margin:13px 0"><div id="progressBar"></div></div>
+    <div class="row muted small"><span id="questionCount">Question 1 of 10</span><span id="answeredCount">0 answered</span></div>
+  </div>
+  <div class="card">
+    <h3 id="questionText"></h3>
+    <div id="options"></div>
+    <div class="row" style="margin-top:18px"><button class="secondary" id="prevBtn">Previous</button><div class="row"><button class="secondary" id="nextBtn">Next</button><button id="submitBtn">Submit exam</button></div></div>
+  </div>
+  <div class="card"><h3>Question navigator</h3><div class="qnav" id="qnav"></div></div>
+  <div class="notice warn small" id="violationNotice">Leaving the exam tab or app may be recorded as a violation. 3 violations will submit this demo exam.</div>
+</section>
+
+<section id="resultView" class="hidden">
+  <div class="card">
+    <p class="muted small">EXAM SUBMITTED</p><h1>Your result</h1>
+    <div class="grid">
+      <div class="stat"><b id="scoreValue">0/10</b><span class="muted small">Score</span></div>
+      <div class="stat"><b id="percentValue">0%</b><span class="muted small">Percentage</span></div>
+    </div>
+    <p id="resultSummary" style="margin-top:16px"></p>
+    <button id="homeAgain" class="secondary">Back to portal</button>
+  </div>
+</section>
+
+<section id="adminView" class="hidden">
+  <div class="card">
+    <p class="muted small">LOCAL DEMO ADMIN PANEL</p><h1>Exam overview</h1>
+    <div class="notice warn small">This dashboard has no login or server protection. It only displays results saved in this browser. Do not use it for real exams.</div>
+    <div class="grid">
+      <div class="stat"><b id="totalAttempts">0</b><span class="muted small">Local attempts</span></div>
+      <div class="stat"><b id="avgScore">—</b><span class="muted small">Average score</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row"><h2>Saved results</h2><div class="row"><button class="secondary" id="exportBtn">Export CSV</button><button class="danger" id="clearBtn">Clear results</button></div></div>
+    <div id="resultsTable" class="muted small">No results saved on this device yet.</div>
+  </div>
+  <div class="card">
+    <h2>Demo exam settings</h2>
+    <p class="muted small">These settings are fixed in this starter demo: 10 sample MCQs, 15-minute timer and 3 recorded leave events before auto-submit.</p>
+  </div>
+</section>
+</main>
+<footer>EXAMDESK DEMO · Client-side prototype · Not for high-stakes examinations</footer>
+
+<script>
+const questions = [
+ {q:"Which planet is known as the Red Planet?",o:["Venus","Mars","Jupiter","Mercury"],a:1},
+ {q:"What does CPU stand for?",o:["Central Processing Unit","Computer Personal Utility","Control Program Unit","Central Power User"],a:0},
+ {q:"Which language is used to structure most web pages?",o:["CSS","Python","HTML","SQL"],a:2},
+ {q:"How many sides does a hexagon have?",o:["Five","Six","Seven","Eight"],a:1},
+ {q:"Which is the largest ocean on Earth?",o:["Atlantic","Indian","Arctic","Pacific"],a:3},
+ {q:"What is the chemical symbol for water?",o:["CO₂","H₂O","O₂","NaCl"],a:1},
+ {q:"Which device is commonly used to connect a computer to a network?",o:["Router","Printer","Scanner","Speaker"],a:0},
+ {q:"What is 12 × 8?",o:["86","92","96","108"],a:2},
+ {q:"Which one is an input device?",o:["Monitor","Keyboard","Speaker","Projector"],a:1},
+ {q:"What is the primary source of energy for Earth?",o:["Moon","Wind","Sun","Ocean"],a:2}
+];
+const $=id=>document.getElementById(id);
+let current=0,answers=Array(questions.length).fill(null),seconds=900,violations=0,tick=null,active=false,student={name:"",roll:""};
+function show(id){["homeView","examView","resultView","adminView"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function renderQuestion(){
+ const q=questions[current];$("questionText").textContent=(current+1)+". "+q.q;
+ $("questionCount").textContent=`Question ${current+1} of ${questions.length}`;
+ $("answeredCount").textContent=answers.filter(x=>x!==null).length+" answered";
+ $("progressBar").style.width=(answers.filter(x=>x!==null).length/questions.length*100)+"%";
+ $("options").innerHTML="";
+ q.o.forEach((v,i)=>{const label=document.createElement("label");label.className="option";const input=document.createElement("input");input.type="radio";input.name="answer";input.checked=answers[current]===i;input.addEventListener("change",()=>{answers[current]=i;renderQuestion()});const span=document.createElement("span");span.textContent=v;label.append(input,span);$("options").append(label)});
+ $("prevBtn").disabled=current===0;$("nextBtn").disabled=current===questions.length-1;
+ $("qnav").innerHTML="";questions.forEach((_,i)=>{const b=document.createElement("button");b.textContent=i+1;b.className="secondary"+(answers[i]!==null?" done":"");b.addEventListener("click",()=>{current=i;renderQuestion()});$("qnav").append(b)});
+}
+function updateTimer(){$("timer").textContent=`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`}
+function startExam(){
+ student={name:$("studentName").value.trim(),roll:$("rollNo").value.trim()};
+ if(!student.name||!student.roll){alert("Please enter your name and roll number.");return}
+ current=0;answers=Array(questions.length).fill(null);seconds=900;violations=0;active=true;
+ $("examStudent").textContent=student.name+" · "+student.roll;show("examView");renderQuestion();updateTimer();
+ clearInterval(tick);tick=setInterval(()=>{if(!active)return;seconds--;updateTimer();if(seconds<=0)finishExam("Time expired");},1000);
+}
+function recordViolation(){
+ if(!active||document.visibilityState!=="hidden")return;
+ violations++;const left=Math.max(0,3-violations);
+ if(violations>=3){finishExam("Automatically submitted after 3 leave events");}
+ else alert(`Warning ${violations}/3: Leaving the exam was recorded. ${left} warning(s) remaining before automatic submission.`);
+}
+function finishExam(reason){
+ if(!active)return;active=false;clearInterval(tick);
+ const score=answers.reduce((s,a,i)=>s+(a===questions[i].a?1:0),0);
+ const result={name:student.name,roll:student.roll,score,total:questions.length,percent:Math.round(score/questions.length*100),violations,reason,date:new Date().toLocaleString()};
+ const saved=JSON.parse(localStorage.getItem("examdesk_results")||"[]");saved.push(result);localStorage.setItem("examdesk_results",JSON.stringify(saved));
+ $("scoreValue").textContent=score+"/"+questions.length;$("percentValue").textContent=result.percent+"%";
+ $("resultSummary").textContent=`${student.name}, your exam was submitted. ${reason}. Recorded leave events: ${violations}.`;
+ show("resultView");
+}
+function loadAdmin(){
+ const data=JSON.parse(localStorage.getItem("examdesk_results")||"[]");
+ $("totalAttempts").textContent=data.length;
+ $("avgScore").textContent=data.length?Math.round(data.reduce((s,x)=>s+x.percent,0)/data.length)+"%":"—";
+ if(!data.length){$("resultsTable").textContent="No results saved on this device yet.";return}
+ const table=document.createElement("table");const thead=document.createElement("thead");thead.innerHTML="<tr><th>Name</th><th>Roll no.</th><th>Score</th><th>Violations</th><th>Submitted</th></tr>";table.append(thead);
+ const tbody=document.createElement("tbody");data.slice().reverse().forEach(r=>{const tr=document.createElement("tr");[r.name,r.roll,`${r.score}/${r.total} (${r.percent}%)`,r.violations,r.date].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});tbody.append(tr)});table.append(tbody);$("resultsTable").innerHTML="";$("resultsTable").append(table);
+}
+$("startBtn").onclick=startExam;$("prevBtn").onclick=()=>{current--;renderQuestion()};$("nextBtn").onclick=()=>{current++;renderQuestion()};$("submitBtn").onclick=()=>{if(confirm("Submit your exam now?"))finishExam("Submitted by student")};
+$("homeBtn").onclick=()=>{if(active){alert("Finish the active exam before leaving this page.");return}show("homeView")};
+$("adminBtn").onclick=()=>{if(active){alert("The admin demo is unavailable during an active exam.");return}loadAdmin();show("adminView")};
+$("homeAgain").onclick=()=>show("homeView");
+document.addEventListener("visibilitychange",recordViolation);
+window.addEventListener("beforeunload",e=>{if(active){e.preventDefault();e.returnValue=""}});
+$("exportBtn").onclick=()=>{const data=JSON.parse(localStorage.getItem("examdesk_results")||"[]");if(!data.length){alert("No results to export.");return}const cols=["name","roll","score","total","percent","violations","reason","date"];const csv=[cols.join(","),...data.map(r=>cols.map(k=>'"'+String(r[k]??"").replaceAll('"','""')+'"').join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="examdesk-results.csv";a.click();URL.revokeObjectURL(a.href)};
+$("clearBtn").onclick=()=>{if(confirm("Delete all demo results saved in this browser?")){localStorage.removeItem("examdesk_results");loadAdmin()}};
+</script>
+</body></html>
